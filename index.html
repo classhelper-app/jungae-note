@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>중개노트 - 부동산 중개 관리</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1f7a5c">
+<style>
+:root{--pri:#1f7a5c;--pri2:#e4f2ec;--bg:#f4f6f8;--card:#fff;--line:#e2e6ec;--txt:#222;--sub:#667085;--ok:#1a9b5b;--warn:#d98200;--bad:#d64545}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:'Pretendard','Malgun Gothic','Apple SD Gothic Neo',sans-serif;background:var(--bg);color:var(--txt);font-size:14px}
+.app{display:flex;min-height:100vh}
+nav{width:190px;background:#18302a;color:#fff;padding:18px 0;flex-shrink:0;position:sticky;top:0;height:100vh;overflow:auto}
+nav h1{font-size:18px;margin:0 18px 4px}
+nav .off{font-size:12px;color:#a9c2b9;margin:0 18px 16px;line-height:1.5}
+nav button{display:block;width:100%;text-align:left;background:none;border:0;color:#cfe0d9;padding:11px 18px;font-size:14px;cursor:pointer}
+nav button.on,nav button:hover{background:var(--pri);color:#fff}
+nav .sync{font-size:11px;color:#a9c2b9;margin:16px 18px 0}
+main{flex:1;padding:22px 26px;min-width:0}
+h2{margin:0 0 14px;font-size:21px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h2 .sp{flex:1}
+h2 .btn{font-size:14px;font-weight:400}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+.card>b:first-child{display:block;margin-bottom:8px;font-size:15px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+input,select,textarea{font:inherit;padding:6px 8px;border:1px solid #cbd2dd;border-radius:6px;background:#fff;max-width:100%}
+textarea{width:100%;resize:vertical;line-height:1.6}
+.btn{background:var(--pri);color:#fff;border:0;border-radius:6px;padding:7px 13px;cursor:pointer;font:inherit;white-space:nowrap}
+.btn:hover{filter:brightness(.95)}
+.btn.s{background:var(--pri2);color:var(--pri)}
+.btn.d{background:#fdecec;color:var(--bad)}
+.btn.sm{padding:3px 8px;font-size:12px}
+table{border-collapse:collapse;width:100%;background:#fff}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{background:#eef3f1;font-weight:600;white-space:nowrap;position:sticky;top:0}
+tr.ck{cursor:pointer}tr.ck:hover td{background:#f6faf8}
+.tw{overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:#eef2f7;color:#345;white-space:nowrap}
+.t-매매{background:#e8eefc;color:#2f5fcc}.t-전세{background:#e3f5ea;color:var(--ok)}.t-월세{background:#fff3e0;color:#b86e00}
+.t-진행중{background:#e3f5ea;color:var(--ok)}.t-계약진행{background:#fff3e0;color:#b86e00}.t-거래완료{background:#eceff3;color:#777}.t-보류{background:#f3eefc;color:#6b4fbb}
+.t-A{background:#fdecec;color:var(--bad)}.t-B{background:#e8eefc;color:#2f5fcc}.t-C{background:#eceff3;color:#777}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+.grid .card{margin:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:1000px){.grid2{grid-template-columns:1fr}}
+.stat{font-size:26px;font-weight:700;color:var(--pri)}
+.muted{color:var(--sub);font-size:12px}
+.empty{color:var(--sub);padding:14px;text-align:center}
+.li{padding:7px 0;border-bottom:1px dashed var(--line);display:flex;gap:8px;align-items:flex-start}
+.li:last-child{border:0}
+.li .d{min-width:84px;color:var(--sub);font-size:12px;padding-top:2px}
+.dd{font-weight:700;font-size:12px;color:var(--bad)}
+.mbg{position:fixed;inset:0;background:rgba(15,25,20,.45);display:flex;align-items:flex-start;justify-content:center;padding:30px 12px;overflow:auto;z-index:50}
+.mbox{background:#fff;border-radius:12px;max-width:860px;width:100%;padding:20px 22px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.mbox h3{margin:0 0 12px;font-size:18px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.form{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 14px}
+@media(max-width:700px){.form{grid-template-columns:1fr}}
+.fl{display:flex;flex-direction:column;gap:4px}
+.fl>span{font-size:12px;color:var(--sub)}
+.fl.w2{grid-column:span 2}.fl.w3{grid-column:1/-1}
+@media(max-width:700px){.fl.w2{grid-column:auto}}
+.sec{grid-column:1/-1;font-weight:700;color:var(--pri);border-bottom:1px solid var(--line);padding-bottom:4px;margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:4px 12px;padding:4px 0}
+.chips label{cursor:pointer;white-space:nowrap}
+.mfoot{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.mfoot .l{margin-right:auto}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:5px 10px;font-size:14px}
+.kv>div:nth-child(odd){color:var(--sub)}
+.why{font-size:12px}.why .o{color:var(--ok)}.why .x{color:var(--bad)}.why .p{color:var(--warn)}
+.bar{height:8px;background:#eef1f4;border-radius:4px;overflow:hidden;width:70px;display:inline-block;vertical-align:middle}
+.bar i{display:block;height:100%;background:var(--pri)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .h{text-align:center;font-weight:600;color:var(--sub);padding:4px}
+.cal .c{background:#fff;border:1px solid var(--line);border-radius:6px;min-height:92px;padding:4px;cursor:pointer;overflow:hidden}
+.cal .c.o{opacity:.45}.cal .c.t{border:2px solid var(--pri)}.cal .c.sel{background:#f0f8f4}
+.cal .c .n{font-size:12px;font-weight:600}
+.ev{display:block;font-size:11px;border-radius:4px;padding:1px 4px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#eef2f7}
+.ev.k-현장안내{background:#e3f5ea}.ev.k-계약{background:#fdecec}.ev.k-잔금,.ev.k-중도금{background:#fff3e0}.ev.k-만기{background:#f3eefc}.ev.k-연락{background:#e8eefc}
+.ev.done{text-decoration:line-through;opacity:.6}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:9px 16px;border-radius:8px;opacity:0;transition:.25s;pointer-events:none;z-index:99}
+#toast.on{opacity:.92}
+#lock{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+#lock .card{max-width:420px;width:100%;padding:26px}
+#lock h1{margin:0 0 4px;color:var(--pri)}
+#lock input[type=password],#lock input[type=text]{width:100%;margin:4px 0 10px}
+.note{background:#fff8e6;border:1px solid #f3dfae;border-radius:8px;padding:10px;font-size:12px;line-height:1.6;color:#6b5200}
+.ftab{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.ftab button{border:0;background:#fff;padding:7px 14px;cursor:pointer;font:inherit}
+.ftab button.on{background:var(--pri);color:#fff}
+.right{text-align:right}
+a.tel{color:var(--pri);text-decoration:none}
+@media(max-width:800px){.app{flex-direction:column}nav{width:100%;height:auto;position:static;display:flex;overflow-x:auto;padding:6px}nav h1,nav .off,nav .sync{display:none}nav button{width:auto;white-space:nowrap;padding:8px 10px}main{padding:14px}}
+@media print{nav,.noprint{display:none!important}main{padding:0}}
+</style>
+</head>
+<body>
+<div id="lock"></div>
+<div class="app" id="app" hidden>
+  <nav id="nav"></nav>
+  <main id="main"></main>
+</div>
+<div id="modal" class="mbg" hidden><div class="mbox" id="mbox"></div></div>
+<div id="toast"></div>
+<script>
+'use strict';
+const APP_VER='1.0.0',IDB='jungae_note',STORE='kv';
+let db=null,key=null,salt=null,timer=null,dirty=false,page='dash',lastAct=Date.now();
+const st={pstat:'진행중',cstat:'진행중',mmode:'c',cm:null,csel:null};
+const $=id=>document.getElementById(id);
+const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const today=()=>ymd(new Date());
+const addDays=(s,n)=>{const d=new Date(s+'T00:00');d.setDate(d.getDate()+n);return ymd(d)};
+const dday=s=>Math.round((new Date(s+'T00:00')-new Date(today()+'T00:00'))/864e5);
+const ddTxt=s=>{const n=dday(s);return n===0?'오늘':n>0?'D-'+n:'D+'+(-n)};
+function won(m){m=Math.round(+m||0);if(!m)return '-';const e=Math.floor(m/10000),r=m%10000;return (e?e+'억':'')+(r?(e?' ':'')+r.toLocaleString()+'만':'')}
+const wonW=n=>(Math.round(+n||0)).toLocaleString()+'원';
+const pyeong=a=>a?(a/3.3058).toFixed(1):'';
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1800)}
+
+/* ---------- 상수 ---------- */
+const DEALS=['매매','전세','월세'];
+const PTYPES=['아파트','오피스텔','빌라·다세대','단독·다가구','원룸·투룸','상가','사무실','토지','기타'];
+const PSTAT=['진행중','계약진행','거래완료','보류'];
+const ROLES=['매수인','임차인','매도인','임대인'];
+const GRADES=['A','B','C'];
+const CSTAT=['진행중','보류','완료'];
+const LKINDS=['전화','방문','문자·카톡','현장안내','기타'];
+const SKINDS=['현장안내','상담','연락','계약','중도금','잔금','기타'];
+const FEATS=['주차','엘리베이터','신축','풀옵션','역세권','학군','반려동물','융자없음','베란다','테라스'];
+
+/* ---------- 저장 (IndexedDB + AES 암호화) ---------- */
+function idb(){return new Promise((ok,no)=>{const r=indexedDB.open(IDB,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+async function iget(k){const d=await idb();return new Promise((ok,no)=>{const r=d.transaction(STORE).objectStore(STORE).get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+async function iput(k,v){const d=await idb();return new Promise((ok,no)=>{const t=d.transaction(STORE,'readwrite');t.objectStore(STORE).put(v,k);t.oncomplete=()=>ok();t.onerror=()=>no(t.error)})}
+async function idel(k){const d=await idb();return new Promise((ok,no)=>{const t=d.transaction(STORE,'readwrite');t.objectStore(STORE).delete(k);t.oncomplete=()=>ok();t.onerror=()=>no(t.error)})}
+const enc=new TextEncoder(),dec=new TextDecoder();
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function derive(pw,s){const b=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:s,iterations:310000,hash:'SHA-256'},b,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function seal(obj,k,s){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,enc.encode(JSON.stringify(obj)));return {app:'중개노트',v:1,salt:b64(s),iv:b64(iv),ct:b64(new Uint8Array(ct))}}
+async function unseal(box,k){const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(box.iv)},k,unb64(box.ct));return JSON.parse(dec.decode(pt))}
+function setSync(t){const e=$('sync');if(e)e.textContent=t}
+function save(){dirty=true;setSync('저장 중…');clearTimeout(timer);timer=setTimeout(persist,300)}
+async function persist(){clearTimeout(timer);if(!key||!db)return;try{db.saved=new Date().toISOString();await iput('db',await seal(db,key,salt));dirty=false;setSync('🔒 암호화 저장됨')}catch(e){setSync('⚠ 저장 실패');alert('저장에 실패했습니다: '+e.message)}}
+window.addEventListener('beforeunload',e=>{if(dirty){persist();e.preventDefault();e.returnValue=''}});
+function emptyDB(){return {v:1,props:[],custs:[],logs:[],scheds:[],deals:[],set:{office:'',agent:'',phone:'',lockMin:30,lastBackup:''}}}
+function fix(d){const e=emptyDB();for(const k in e)if(d[k]==null)d[k]=e[k];for(const k in e.set)if(d.set[k]==null)d.set[k]=e.set[k];return d}
+
+/* ---------- 잠금 화면 ---------- */
+async function boot(){
+  if(!window.indexedDB||!window.crypto||!crypto.subtle){$('lock').innerHTML='<div class="card"><h1>중개노트</h1><p>이 브라우저에서는 사용할 수 없습니다. 크롬이나 엣지로 열어 주세요.</p></div>';return}
+  let box=null;try{box=await iget('db')}catch(e){}
+  showLock(box?'open':'new');
+}
+function showLock(mode,msg){
+  $('app').hidden=true;$('lock').hidden=false;
+  const L=$('lock');
+  if(mode==='new'){
+    L.innerHTML=`<div class="card"><h1>🏠 중개노트</h1><p class="muted">부동산 매물·고객·계약 관리 (v${APP_VER})</p>
+    <label>사무소 이름</label><input type="text" id="lkOff" placeholder="예: 행복공인중개사사무소">
+    <label>비밀번호 정하기 (4자 이상)</label><input type="password" id="lkPw">
+    <label>비밀번호 확인</label><input type="password" id="lkPw2">
+    <label style="display:block;margin:4px 0 12px"><input type="checkbox" id="lkSample"> 예시 자료를 넣어서 시작 (나중에 지울 수 있음)</label>
+    <button class="btn" style="width:100%" onclick="doNew()">시작하기</button>
+    <p id="lkMsg" style="color:var(--bad)">${h(msg||'')}</p>
+    <div class="note">고객 정보는 이 컴퓨터(브라우저)에만, 비밀번호로 암호화해 저장됩니다. 서버로 전송되지 않습니다.<br><b>비밀번호를 잊으면 복구할 수 없으니</b> [설정·백업]에서 백업 파일을 자주 받아 두세요.</div></div>`;
+    setTimeout(()=>$('lkOff').focus(),50);
+  }else{
+    L.innerHTML=`<div class="card"><h1>🏠 중개노트</h1><p class="muted">비밀번호를 입력하세요</p>
+    <input type="password" id="lkPw" onkeydown="if(event.key==='Enter')doOpen()">
+    <button class="btn" style="width:100%" onclick="doOpen()" id="lkBtn">열기</button>
+    <p id="lkMsg" style="color:var(--bad)">${h(msg||'')}</p>
+    <details class="muted"><summary style="cursor:pointer">비밀번호를 잊었어요</summary>
+    <p>보안을 위해 비밀번호 없이는 자료를 열 수 없습니다.<br>백업 파일이 있으면, 초기화한 뒤 새 비밀번호로 시작하고 [설정·백업 → 백업 불러오기]에서 <b>백업할 때의 비밀번호</b>로 복원할 수 있습니다.</p>
+    <button class="btn d sm" onclick="doReset()">이 컴퓨터의 자료 모두 지우고 새로 시작</button></details></div>`;
+    setTimeout(()=>$('lkPw').focus(),50);
+  }
+}
+async function doNew(){
+  const pw=$('lkPw').value,pw2=$('lkPw2').value;
+  if(pw.length<4)return $('lkMsg').textContent='비밀번호는 4자 이상으로 정해 주세요.';
+  if(pw!==pw2)return $('lkMsg').textContent='비밀번호 확인이 다릅니다.';
+  salt=crypto.getRandomValues(new Uint8Array(16));key=await derive(pw,salt);
+  db=emptyDB();db.set.office=$('lkOff').value.trim();
+  if($('lkSample').checked)addSample();
+  await persist();enter();
+}
+async function doOpen(){
+  const pw=$('lkPw').value;if(!pw)return;
+  $('lkBtn').disabled=true;$('lkMsg').textContent='';
+  try{const box=await iget('db');const s=unb64(box.salt);const k=await derive(pw,s);db=fix(await unseal(box,k));key=k;salt=s;enter()}
+  catch(e){$('lkMsg').textContent='비밀번호가 맞지 않습니다.';$('lkBtn').disabled=false;$('lkPw').select()}
+}
+async function doReset(){
+  if(prompt('이 컴퓨터에 저장된 중개노트 자료가 모두 지워집니다.\n계속하려면 "초기화"라고 입력하세요.')!=='초기화')return;
+  await idel('db');showLock('new');
+}
+function lockNow(){persist().then(()=>{db=null;key=null;closeModal();showLock('open')})}
+setInterval(()=>{if(db&&db.set.lockMin>0&&Date.now()-lastAct>db.set.lockMin*60000)lockNow()},20000);
+['click','keydown','mousemove','touchstart'].forEach(e=>document.addEventListener(e,()=>lastAct=Date.now(),{passive:true}));
+
+/* ---------- 화면 틀 ---------- */
+const PAGES=[['dash','🏠 대시보드'],['props','🏢 매물'],['custs','👥 고객'],['match','🔗 매칭'],['cal','📅 일정'],['logs','💬 상담 기록'],['deals','📝 계약'],['fee','🧮 중개보수 계산'],['set','⚙ 설정·백업']];
+function enter(){
+  $('lock').hidden=true;$('app').hidden=false;lastAct=Date.now();
+  renderNav();go(page);
+}
+function renderNav(){
+  $('nav').innerHTML=`<h1>🏠 중개노트</h1><div class="off">${h(db.set.office||'사무소 이름 미설정')}</div>`+
+  PAGES.map(([k,t])=>`<button class="${k===page?'on':''}" onclick="go('${k}')">${t}</button>`).join('')+
+  `<button onclick="lockNow()">🔒 잠그기</button><div class="sync" id="sync">🔒 암호화 저장됨</div>`;
+}
+function go(p){page=p;renderNav();render();window.scrollTo(0,0)}
+function render(){({dash:rDash,props:rProps,custs:rCusts,match:rMatch,cal:rCal,logs:rLogs,deals:rDeals,fee:rFee,set:rSet})[page]()}
+const M=s=>$('main').innerHTML=s;
+
+/* ---------- 조회 도우미 ---------- */
+const P=id=>db.props.find(x=>x.id===id);
+const C=id=>db.custs.find(x=>x.id===id);
+function pName(p){if(!p)return '-';return (p.name||p.addr||'(이름 없음)')+(p.unit?' '+p.unit:'')}
+function pPrice(p){if(!p)return '-';if(p.deal==='매매')return won(p.price);if(p.deal==='전세')return won(p.deposit);return won(p.deposit)+' / '+(p.rent||0)+'만'}
+function cName(c){return c?c.name:'-'}
+const tag=(t,cls)=>t?`<span class="tag t-${h(cls??t)}">${h(t)}</span>`:'';
+const telA=p=>p?`<a class="tel" href="tel:${h(p.replace(/[^0-9+]/g,''))}" onclick="event.stopPropagation()">${h(p)}</a>`:'';
+const pLink=id=>{const p=P(id);return p?`<a href="#" onclick="event.preventDefault();event.stopPropagation();propDetail('${p.id}')">${h(pName(p))}</a>`:'-'};
+const cLink=id=>{const c=C(id);return c?`<a href="#" onclick="event.preventDefault();event.stopPropagation();custDetail('${c.id}')">${h(c.name)}</a>`:'-'};
+function lastLog(cid){const l=db.logs.filter(x=>x.custId===cid).sort((a,b)=>b.date.localeCompare(a.date))[0];return l?l.date:''}
+
+/* ---------- 매칭 ---------- */
+function match(c,p){
+  if(p.status!=='진행중')return null;
+  if(c.wDeal&&c.wDeal.length&&!c.wDeal.includes(p.deal))return null;
+  if(c.wTypes&&c.wTypes.length&&!c.wTypes.includes(p.type))return null;
+  let s=0,m=0;const why=[];
+  const chk=(ok,w,t)=>{m+=w;if(ok===true){s+=w;why.push(['o',t])}else if(ok==='~'){s+=w/2;why.push(['p',t])}else why.push(['x',t])};
+  const lvl=r=>r<=1?true:r<=1.1?'~':false;
+  if(p.deal==='매매'&&c.wPrice&&p.price)chk(lvl(p.price/c.wPrice),40,`가격 ${won(p.price)} / 예산 ${won(c.wPrice)}`);
+  if(p.deal!=='매매'&&(c.wDeposit||c.wRent)){
+    const a=c.wDeposit?(+p.deposit||0)/c.wDeposit:0,b=(p.deal==='월세'&&c.wRent)?(+p.rent||0)/c.wRent:0;
+    chk(lvl(Math.max(a,b)),40,`보증금 ${won(p.deposit)}${p.deal==='월세'?' / 월 '+(p.rent||0)+'만':''} (한도 ${won(c.wDeposit)}${c.wRent?' / 월 '+c.wRent+'만':''})`);
+  }
+  if(c.wArea){const ks=c.wArea.split(/[,\s]+/).filter(Boolean);const tx=(p.addr||'')+' '+(p.name||'');chk(ks.some(k=>tx.includes(k)),30,'지역 '+c.wArea)}
+  if(c.wSize)chk(p.area?(p.area>=c.wSize?true:p.area>=c.wSize*.9?'~':false):false,15,`면적 ${p.area||'?'}㎡ (희망 ${c.wSize}㎡↑)`);
+  if(c.wRooms)chk((+p.rooms||0)>=c.wRooms,15,`방 ${p.rooms||'?'}개 (희망 ${c.wRooms}개↑)`);
+  return {score:m?Math.round(s/m*100):50,why:m?why:[['p','세부 조건 미입력']]};
+}
+const isSeeker=c=>c.role==='매수인'||c.role==='임차인';
+function matchesForCust(c){return db.props.map(p=>({p,r:match(c,p)})).filter(x=>x.r).sort((a,b)=>b.r.score-a.r.score)}
+function matchesForProp(p){return db.custs.filter(c=>isSeeker(c)&&c.status==='진행중').map(c=>({c,r:match(c,p)})).filter(x=>x.r).sort((a,b)=>b.r.score-a.r.score)}
+const whyH=w=>`<span class="why">${w.map(([k,t])=>`<span class="${k}">${k==='o'?'✓':k==='p'?'△':'✗'} ${h(t)}</span>`).join(' · ')}</span>`;
+const barH=s=>`<span class="bar"><i style="width:${s}%"></i></span> <b>${s}</b>`;
+
+/* ---------- 일정 모음 (일정 + 계약 날짜) ---------- */
+function events(from,to){
+  const out=[];const inR=d=>d&&d>=from&&d<=to;
+  db.scheds.forEach(s=>{if(inR(s.date))out.push({date:s.date,time:s.time||'',kind:s.kind,title:s.title,custId:s.custId,propId:s.propId,done:s.done==='완료',sid:s.id})});
+  db.deals.forEach(d=>{const t=pName(P(d.propId));
+    [['cDate','계약'],['midDate','중도금'],['balDate','잔금'],['endDate','만기']].forEach(([k,n])=>{if(inR(d[k]))out.push({date:d[k],time:'',kind:n,title:`${n}: ${t}`,custId:d.buyerId,propId:d.propId,did:d.id,done:n!=='만기'&&d[k]<today()})})});
+  return out.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+}
+function evClick(e){if(e.sid)editSched(e.sid);else if(e.did)editDeal(e.did)}
+
+/* ---------- 대시보드 ---------- */
+function rDash(){
+  const t=today(),ym=t.slice(0,7);
+  const act=db.props.filter(p=>p.status==='진행중');
+  const seekers=db.custs.filter(c=>isSeeker(c)&&c.status==='진행중');
+  const ev=events(t,addDays(t,7)).filter(e=>e.kind!=='만기');
+  const exp=db.deals.filter(d=>d.endDate&&dday(d.endDate)>=-7&&dday(d.endDate)<=120).sort((a,b)=>a.endDate.localeCompare(b.endDate));
+  const stale=act.filter(p=>!p.checked||dday(p.checked)<-30);
+  const mDeals=db.deals.filter(d=>(d.cDate||'').startsWith(ym));
+  const unpaid=db.deals.filter(d=>d.fee&&d.feeStat!=='수령완료');
+  const hot=seekers.filter(c=>c.grade==='A');
+  const recent=[...db.logs].sort((a,b)=>(b.date+b.id).localeCompare(a.date+a.id)).slice(0,6);
+  const evLi=e=>`<div class="li" style="cursor:pointer" onclick='evClick(${JSON.stringify({sid:e.sid,did:e.did})})'><div class="d">${e.date.slice(5)} ${h(e.time)}<br><span class="dd">${ddTxt(e.date)}</span></div><div class="${e.done?'ev done':''}">${tag(e.kind,'')} ${h(e.title)} ${e.custId?'· '+h(cName(C(e.custId))):''}</div></div>`;
+  M(`<h2>대시보드 <span class="sp"></span><span class="muted">${t}</span></h2>
+  <div class="grid">
+    <div class="card"><div class="muted">진행 중 매물</div><div class="stat">${act.length}</div><div class="muted">매매 ${act.filter(p=>p.deal==='매매').length} · 전세 ${act.filter(p=>p.deal==='전세').length} · 월세 ${act.filter(p=>p.deal==='월세').length}</div></div>
+    <div class="card"><div class="muted">찾는 고객 (매수·임차)</div><div class="stat">${seekers.length}</div><div class="muted">A등급(급함) ${hot.length}명</div></div>
+    <div class="card"><div class="muted">이번 주 일정</div><div class="stat">${ev.filter(e=>!e.done).length}</div><div class="muted">오늘 ${ev.filter(e=>e.date===t).length}건</div></div>
+    <div class="card"><div class="muted">이번 달 계약</div><div class="stat">${mDeals.length}</div><div class="muted">보수 ${wonW(mDeals.reduce((a,d)=>a+(+d.fee||0),0))}</div></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><b>📅 앞으로 7일 일정·계약 날짜</b>${ev.length?ev.map(evLi).join(''):'<div class="empty">예정된 일정이 없습니다.</div>'}</div>
+    <div class="card"><b>🔥 급한 고객 (A등급) 추천 매물</b>${hot.length?hot.map(c=>{const m=matchesForCust(c).filter(x=>x.r.score>=60);return `<div class="li" style="cursor:pointer" onclick="custDetail('${c.id}')"><div class="d">${h(c.role)}</div><div><b>${h(c.name)}</b> ${telA(c.phone)}<br><span class="muted">${m.length?'맞는 매물 '+m.length+'건: '+m.slice(0,2).map(x=>h(pName(x.p))).join(', '):'맞는 매물 없음'}</span></div></div>`}).join(''):'<div class="empty">A등급 고객이 없습니다.</div>'}</div>
+    <div class="card"><b>⏰ 임대 만기 다가오는 계약 (120일 이내)</b><div class="muted">재계약·이사 수요 연락 대상입니다.</div>${exp.length?exp.map(d=>`<div class="li" style="cursor:pointer" onclick="editDeal('${d.id}')"><div class="d">${d.endDate}<br><span class="dd">${ddTxt(d.endDate)}</span></div><div>${h(pName(P(d.propId)))}<br><span class="muted">임대인 ${h(cName(C(d.sellerId)))} · 임차인 ${h(cName(C(d.buyerId)))}</span></div></div>`).join(''):'<div class="empty">해당 계약이 없습니다.</div>'}</div>
+    <div class="card"><b>🔎 확인이 필요한 매물 (30일 넘게 미확인)</b><div class="muted">소유자에게 가격·거래 가능 여부를 다시 확인하세요.</div>${stale.length?stale.slice(0,8).map(p=>`<div class="li" style="cursor:pointer" onclick="propDetail('${p.id}')"><div class="d">${p.checked||'확인일 없음'}</div><div>${tag(p.deal)} ${h(pName(p))} · ${pPrice(p)}</div></div>`).join('')+(stale.length>8?`<div class="muted">외 ${stale.length-8}건</div>`:''):'<div class="empty">모두 최근에 확인했습니다.</div>'}</div>
+    <div class="card"><b>💬 최근 상담</b>${recent.length?recent.map(l=>`<div class="li" style="cursor:pointer" onclick="editLog('${l.id}')"><div class="d">${l.date}<br>${h(l.kind)}</div><div><b>${h(cName(C(l.custId)))}</b> ${l.propId?'· '+h(pName(P(l.propId))):''}<br><span class="muted">${h((l.content||'').slice(0,60))}</span></div></div>`).join(''):'<div class="empty">상담 기록이 없습니다.</div>'}</div>
+    <div class="card"><b>💰 중개보수 미수령</b>${unpaid.length?unpaid.map(d=>`<div class="li" style="cursor:pointer" onclick="editDeal('${d.id}')"><div class="d">${d.balDate||d.cDate||''}</div><div>${h(pName(P(d.propId)))} · <b>${wonW(d.fee)}</b> ${tag(d.feeStat||'미수령','')}</div></div>`).join(''):'<div class="empty">미수령 보수가 없습니다.</div>'}</div>
+  </div>
+  ${db.set.lastBackup&&dday(db.set.lastBackup)>-14?'':`<div class="note">💾 마지막 백업: ${db.set.lastBackup||'없음'} — [설정·백업]에서 백업 파일을 받아 두세요.</div>`}`);
+}
+
+/* ---------- 폼 도우미 ---------- */
+function custOpts(v,roles){return db.custs.filter(c=>!roles||roles.includes(c.role)||c.id===v).sort((a,b)=>a.name.localeCompare(b.name)).map(c=>`<option value="${c.id}" ${c.id===v?'selected':''}>${h(c.name)} (${h(c.role)}) ${h(c.phone||'')}</option>`).join('')}
+function propOpts(v){return db.props.filter(p=>p.status!=='거래완료'||p.id===v).map(p=>`<option value="${p.id}" ${p.id===v?'selected':''}>[${h(p.deal)}] ${h(pName(p))} · ${h(pPrice(p))}</option>`).join('')}
+function fld(f,o){
+  if(typeof f==='string')return `<div class="sec">${h(f)}</div>`;
+  const [k,l,t,op,w]=f;const v=o[k]??'';let inp;
+  if(t==='sel')inp=`<select id="f_${k}">${op.map(x=>`<option ${x==v?'selected':''}>${h(x)}</option>`).join('')}</select>`;
+  else if(t==='multi')inp=`<div class="chips">${op.map(x=>`<label><input type="checkbox" name="f_${k}" value="${h(x)}" ${(v||[]).includes(x)?'checked':''}> ${h(x)}</label>`).join('')}</div>`;
+  else if(t==='ta')inp=`<textarea id="f_${k}" rows="3">${h(v)}</textarea>`;
+  else if(t==='cust')inp=`<select id="f_${k}"><option value="">(선택 안 함)</option>${custOpts(v,op)}</select>`;
+  else if(t==='prop')inp=`<select id="f_${k}"><option value="">(선택 안 함)</option>${propOpts(v)}</select>`;
+  else inp=`<input id="f_${k}" type="${t==='num'?'number':t||'text'}" value="${h(v)}" ${t==='num'?'step="any" min="0"':''} placeholder="${h(op||'')}">`;
+  return `<label class="fl ${w||''}"><span>${h(l)}</span>${inp}</label>`;
+}
+function getF(fields){const o={};for(const f of fields){if(typeof f==='string')continue;const [k,,t]=f;
+  if(t==='multi')o[k]=[...document.querySelectorAll(`[name="f_${k}"]:checked`)].map(x=>x.value);
+  else{const e=$('f_'+k);if(!e)continue;o[k]=t==='num'?(e.value===''?'':+e.value):e.value.trim()}}return o}
+function openModal(html){$('mbox').innerHTML=html;$('modal').hidden=false;$('modal').scrollTop=0}
+function closeModal(){$('modal').hidden=true;$('mbox').innerHTML=''}
+$('modal').addEventListener('mousedown',e=>{if(e.target.id==='modal')closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden)closeModal()});
+let formCtx=null;
+function formModal(title,fields,obj,onSave,onDel,extra){
+  formCtx={fields,onSave,onDel};
+  openModal(`<h3>${title}</h3><div class="form">${fields.map(f=>fld(f,obj)).join('')}</div>${extra||''}
+  <div class="mfoot">${onDel?'<button class="btn d l" onclick="formDel()">삭제</button>':''}<button class="btn s" onclick="closeModal()">취소</button><button class="btn" onclick="formSave()">저장</button></div>`);
+  const first=$('mbox').querySelector('input,select');if(first)first.focus();
+}
+function formSave(){const o=getF(formCtx.fields);if(formCtx.onSave(o)===false)return;save();closeModal();render()}
+function formDel(){if(!confirm('삭제할까요? 되돌릴 수 없습니다.'))return;formCtx.onDel();save();closeModal();render()}
+function upsert(list,id,o){if(id){Object.assign(list.find(x=>x.id===id),o)}else{o.id=uid();o.created=today();list.push(o)}return o}
+
+/* ---------- 매물 ---------- */
+const PF=['기본 정보',['deal','거래유형','sel',DEALS],['type','종류','sel',PTYPES],['status','상태','sel',PSTAT],
+ ['name','건물·단지명','text','예: 한빛아파트 101동'],['addr','주소','text','예: 서울 마포구 망원동 123-4','w2'],['unit','동·호수','text','예: 1203호'],
+ ['ownerId','매도인·임대인','cust',['매도인','임대인']],['checked','최근 확인일','date'],
+ '금액 (단위: 만원) — 매매는 매매가 / 전세는 보증금 / 월세는 보증금+월세',['price','매매가','num'],['deposit','보증금(전세금)','num'],['rent','월세','num'],['mgmt','관리비','num'],
+ '상세',['area','전용면적(㎡)','num'],['supply','공급면적(㎡)','num'],['floor','층','text','예: 7/15'],['rooms','방 수','num'],['baths','욕실 수','num'],['dir','방향','sel',['','남','남동','남서','동','서','북','북동','북서']],
+ ['moveIn','입주 가능일','text','예: 즉시, 2027-03 협의'],['built','준공 연도','num'],['loan','융자(만원)','num'],
+ ['feat','특징','multi',FEATS,'w3'],['memo','메모 (비공개)','ta',null,'w3']];
+function editProp(id,preset){
+  const p=id?P(id):Object.assign({deal:'매매',type:'아파트',status:'진행중',checked:today()},preset||{});
+  formModal(id?'매물 수정':'매물 등록',PF,p,o=>{
+    if(!o.name&&!o.addr){alert('건물·단지명이나 주소 중 하나는 입력하세요.');return false}
+    upsert(db.props,id,o);toast('저장했습니다');
+  },id?()=>{db.props=db.props.filter(x=>x.id!==id)}:null,
+  `<div class="row"><button class="btn s sm" onclick="newOwnerQuick()">+ 매도인·임대인 새로 등록</button><span class="muted">고객 목록에 없으면 바로 추가할 수 있습니다.</span></div>`);
+}
+function newOwnerQuick(){const n=prompt('매도인·임대인 이름');if(!n)return;const ph=prompt('연락처','')||'';const role=$('f_deal').value==='매매'?'매도인':'임대인';
+  const c={id:uid(),created:today(),name:n.trim(),phone:ph.trim(),role,grade:'B',status:'진행중'};db.custs.push(c);save();
+  $('f_ownerId').insertAdjacentHTML('beforeend',`<option value="${c.id}">${h(c.name)} (${role}) ${h(c.phone)}</option>`);$('f_ownerId').value=c.id}
+function rProps(){
+  const q=(st.pq||'').trim();
+  let L=db.props.filter(p=>(!st.pdeal||p.deal===st.pdeal)&&(!st.ptype||p.type===st.ptype)&&(!st.pstat||p.status===st.pstat)
+    &&(!q||[p.name,p.addr,p.unit,p.memo,cName(C(p.ownerId)),(p.feat||[]).join(' ')].join(' ').includes(q)));
+  const amt=p=>p.deal==='매매'?+p.price||0:+p.deposit||0;
+  if(st.pmin)L=L.filter(p=>amt(p)>=st.pmin);if(st.pmax)L=L.filter(p=>amt(p)<=st.pmax);if(st.parea)L=L.filter(p=>(+p.area||0)>=st.parea);
+  const so=st.psort||'new';
+  L.sort(so==='lo'?(a,b)=>amt(a)-amt(b):so==='hi'?(a,b)=>amt(b)-amt(a):so==='area'?(a,b)=>(b.area||0)-(a.area||0):(a,b)=>(b.created||'').localeCompare(a.created||'')||0);
+  const sel=(k,arr,all)=>`<select onchange="st.${k}=this.value;rProps()"><option value="">${all}</option>${arr.map(x=>`<option ${st[k]===x?'selected':''}>${x}</option>`).join('')}</select>`;
+  M(`<h2>매물 관리 <span class="muted">${L.length}건</span><span class="sp"></span><button class="btn" onclick="editProp()">+ 매물 등록</button></h2>
+  <div class="card noprint"><div class="row">
+   <input id="pq" placeholder="단지명·주소·소유자·메모 검색" value="${h(st.pq||'')}" oninput="st.pq=this.value;clearTimeout(window._pq);window._pq=setTimeout(()=>{rProps();const e=$('pq');e.focus();e.setSelectionRange(e.value.length,e.value.length)},250)" style="min-width:220px">
+   ${sel('pdeal',DEALS,'거래 전체')}${sel('ptype',PTYPES,'종류 전체')}${sel('pstat',PSTAT,'상태 전체')}
+   <span class="muted">금액(만원)</span><input type="number" style="width:95px" placeholder="이상" value="${st.pmin||''}" onchange="st.pmin=+this.value||0;rProps()">~<input type="number" style="width:95px" placeholder="이하" value="${st.pmax||''}" onchange="st.pmax=+this.value||0;rProps()">
+   <input type="number" style="width:110px" placeholder="전용㎡ 이상" value="${st.parea||''}" onchange="st.parea=+this.value||0;rProps()">
+   <select onchange="st.psort=this.value;rProps()">${[['new','최근 등록순'],['lo','금액 낮은순'],['hi','금액 높은순'],['area','면적 큰순']].map(([v,t])=>`<option value="${v}" ${so===v?'selected':''}>${t}</option>`).join('')}</select>
+   <button class="btn s sm" onclick="Object.assign(st,{pq:'',pdeal:'',ptype:'',pstat:'',pmin:0,pmax:0,parea:0});rProps()">조건 초기화</button>
+  </div></div>
+  <div class="tw"><table><tr><th>상태</th><th>거래</th><th>종류</th><th>매물</th><th class="right">금액</th><th>전용면적</th><th>층</th><th>방/욕</th><th>소유자</th><th>매칭 고객</th><th>확인일</th></tr>
+  ${L.map(p=>{const mc=matchesForProp(p).filter(x=>x.r.score>=60).length;return `<tr class="ck" onclick="propDetail('${p.id}')"><td>${tag(p.status)}</td><td>${tag(p.deal)}</td><td>${h(p.type)}</td><td><b>${h(pName(p))}</b><br><span class="muted">${h(p.addr||'')}</span></td><td class="right"><b>${pPrice(p)}</b>${p.mgmt?`<br><span class="muted">관리비 ${p.mgmt}만</span>`:''}</td><td>${p.area?p.area+'㎡<br><span class="muted">'+pyeong(p.area)+'평</span>':'-'}</td><td>${h(p.floor||'-')}</td><td>${p.rooms||'-'}/${p.baths||'-'}</td><td>${h(cName(C(p.ownerId)))}<br>${telA(C(p.ownerId)?.phone)}</td><td>${p.status==='진행중'?(mc?`<b style="color:var(--pri)">${mc}명</b>`:'0'):'-'}</td><td class="muted">${p.checked||'-'}</td></tr>`}).join('')||'<tr><td colspan="11" class="empty">조건에 맞는 매물이 없습니다.</td></tr>'}
+  </table></div>`);
+}
+function propDetail(id){
+  const p=P(id);if(!p)return;const o=C(p.ownerId);
+  const ms=matchesForProp(p).slice(0,10);
+  const logs=db.logs.filter(l=>l.propId===id).sort((a,b)=>b.date.localeCompare(a.date));
+  const sch=db.scheds.filter(s=>s.propId===id&&s.date>=today()).sort((a,b)=>a.date.localeCompare(b.date));
+  openModal(`<h3>${tag(p.status)} ${tag(p.deal)} ${h(pName(p))}</h3>
+  <div class="grid2"><div class="kv">
+   <div>종류</div><div>${h(p.type)}</div><div>주소</div><div>${h(p.addr||'-')} ${h(p.unit||'')}</div>
+   <div>금액</div><div><b>${pPrice(p)}</b>${p.mgmt?` · 관리비 ${p.mgmt}만`:''}${p.loan?` · 융자 ${won(p.loan)}`:''}</div>
+   <div>면적</div><div>전용 ${p.area||'-'}㎡ (${pyeong(p.area)||'-'}평)${p.supply?` · 공급 ${p.supply}㎡ (${pyeong(p.supply)}평)`:''}</div>
+   <div>층·구조</div><div>${h(p.floor||'-')}층 · 방 ${p.rooms||'-'} · 욕실 ${p.baths||'-'} ${p.dir?'· '+h(p.dir)+'향':''}</div>
+   <div>입주 가능</div><div>${h(p.moveIn||'-')}</div><div>준공</div><div>${p.built||'-'}</div>
+   <div>특징</div><div>${(p.feat||[]).map(x=>tag(x,'')).join(' ')||'-'}</div>
+   <div>소유자</div><div>${o?cLink(o.id)+' '+telA(o.phone):'-'}</div>
+   <div>최근 확인</div><div>${p.checked||'-'} <button class="btn s sm" onclick="P('${id}').checked=today();save();propDetail('${id}');render()">오늘 확인함</button></div>
+   <div>메모</div><div style="white-space:pre-wrap">${h(p.memo||'-')}</div>
+  </div>
+  <div><b>🔗 맞는 고객 ${p.status!=='진행중'?'(진행중 매물만 매칭)':''}</b>${ms.length?ms.map(x=>`<div class="li"><div>${barH(x.r.score)}</div><div>${cLink(x.c.id)} ${tag(x.c.grade)} ${telA(x.c.phone)}<br>${whyH(x.r.why)}</div></div>`).join(''):'<div class="empty">맞는 고객이 없습니다.</div>'}</div></div>
+  <div class="grid2" style="margin-top:12px"><div><b>💬 상담 기록</b>${logs.length?logs.map(l=>`<div class="li" style="cursor:pointer" onclick="editLog('${l.id}')"><div class="d">${l.date}<br>${h(l.kind)}</div><div>${h(cName(C(l.custId)))}: ${h(l.content||'')}</div></div>`).join(''):'<div class="empty">없음</div>'}</div>
+  <div><b>📅 예정 일정</b>${sch.length?sch.map(s=>`<div class="li" style="cursor:pointer" onclick="editSched('${s.id}')"><div class="d">${s.date} ${h(s.time||'')}</div><div>${tag(s.kind,'')} ${h(s.title||'')} · ${h(cName(C(s.custId)))}</div></div>`).join(''):'<div class="empty">없음</div>'}</div></div>
+  <div class="mfoot"><button class="btn s l" onclick="copyProp('${id}')">📋 고객 안내 문자 복사</button><button class="btn s" onclick="editLog(null,{propId:'${id}'})">+ 상담 기록</button><button class="btn s" onclick="editSched(null,{propId:'${id}',kind:'현장안내',title:'현장안내'})">+ 일정</button><button class="btn s" onclick="editDeal(null,{propId:'${id}'})">+ 계약</button><button class="btn" onclick="editProp('${id}')">수정</button><button class="btn s" onclick="closeModal()">닫기</button></div>`);
+}
+function copyProp(id){const p=P(id);const area=(p.addr||'').split(/\s+/).slice(0,3).join(' ');
+  const t=[`[매물 안내] ${pName(p)} (${p.type}·${p.deal})`,area&&`■ 위치: ${area}`,`■ 금액: ${pPrice(p)}${p.mgmt?` (관리비 ${p.mgmt}만)`:''}`,
+  `■ 면적: 전용 ${p.area||'-'}㎡(${pyeong(p.area)}평)${p.floor?` / ${p.floor}층`:''}${p.rooms?` / 방${p.rooms}`:''}${p.baths?` 욕실${p.baths}`:''}${p.dir?` / ${p.dir}향`:''}`,
+  p.moveIn&&`■ 입주: ${p.moveIn}`,(p.feat||[]).length&&`■ 특징: ${p.feat.join(', ')}`,
+  `문의: ${[db.set.office,db.set.agent,db.set.phone].filter(Boolean).join(' ')}`].filter(Boolean).join('\n');
+  navigator.clipboard.writeText(t).then(()=>toast('복사했습니다. 문자·카톡에 붙여넣으세요.'),()=>prompt('아래 내용을 복사하세요',t));}
+
+/* ---------- 고객 ---------- */
+const CF=['기본 정보',['name','이름','text'],['phone','연락처','text','010-0000-0000'],['role','구분','sel',ROLES],['grade','등급 (A 급함 / B 보통 / C 관망)','sel',GRADES],['status','상태','sel',CSTAT],['source','유입 경로','sel',['','방문','전화','부동산 앱·포털','지인 소개','현수막·전단','기존 고객','기타']],
+ '희망 조건 (매수인·임차인) — 입력할수록 매칭이 정확해집니다',['wDeal','희망 거래','multi',DEALS],['wTypes','희망 종류','multi',PTYPES,'w2'],['wArea','희망 지역 (쉼표로 구분)','text','예: 망원동, 합정동','w2'],['wMove','입주 희망 시기','text','예: 2027년 3월'],
+ ['wPrice','매매 예산 (만원)','num'],['wDeposit','보증금 한도 (만원)','num'],['wRent','월세 한도 (만원)','num'],['wSize','최소 전용면적 (㎡)','num'],['wRooms','최소 방 수','num'],
+ '메모',['memo','메모','ta',null,'w3']];
+function editCust(id,preset){
+  const c=id?C(id):Object.assign({role:'매수인',grade:'B',status:'진행중'},preset||{});
+  formModal(id?'고객 수정':'고객 등록',CF,c,o=>{if(!o.name){alert('이름을 입력하세요.');return false}upsert(db.custs,id,o);toast('저장했습니다')},
+  id?()=>{db.custs=db.custs.filter(x=>x.id!==id);db.props.forEach(p=>{if(p.ownerId===id)p.ownerId=''})}:null);
+}
+function rCusts(){
+  const q=(st.cq||'').trim();
+  const L=db.custs.filter(c=>(!st.crole||c.role===st.crole)&&(!st.cgrade||c.grade===st.cgrade)&&(!st.cstat||c.status===st.cstat)
+    &&(!q||[c.name,c.phone,c.memo,c.wArea].join(' ').includes(q))).sort((a,b)=>a.grade.localeCompare(b.grade)||(lastLog(b.id)).localeCompare(lastLog(a.id)));
+  const sel=(k,arr,all)=>`<select onchange="st.${k}=this.value;rCusts()"><option value="">${all}</option>${arr.map(x=>`<option ${st[k]===x?'selected':''}>${x}</option>`).join('')}</select>`;
+  const want=c=>{if(!isSeeker(c)){const n=db.props.filter(p=>p.ownerId===c.id);return n.length?'보유 매물: '+n.map(p=>h(pName(p))).join(', '):'<span class="muted">보유 매물 없음</span>'}
+    return [(c.wDeal||[]).join('/'),(c.wTypes||[]).join('/'),c.wArea,c.wPrice&&'예산 '+won(c.wPrice),c.wDeposit&&'보증금 '+won(c.wDeposit),c.wRent&&'월 '+c.wRent+'만',c.wSize&&c.wSize+'㎡↑',c.wRooms&&'방'+c.wRooms+'↑'].filter(Boolean).map(h).join(' · ')||'<span class="muted">조건 미입력</span>'};
+  M(`<h2>고객 관리 <span class="muted">${L.length}명</span><span class="sp"></span><button class="btn" onclick="editCust()">+ 고객 등록</button></h2>
+  <div class="card noprint"><div class="row"><input id="cq" placeholder="이름·연락처·지역·메모 검색" value="${h(st.cq||'')}" oninput="st.cq=this.value;clearTimeout(window._cq);window._cq=setTimeout(()=>{rCusts();const e=$('cq');e.focus();e.setSelectionRange(e.value.length,e.value.length)},250)" style="min-width:220px">
+  ${sel('crole',ROLES,'구분 전체')}${sel('cgrade',GRADES,'등급 전체')}${sel('cstat',CSTAT,'상태 전체')}</div></div>
+  <div class="tw"><table><tr><th>등급</th><th>이름</th><th>연락처</th><th>구분</th><th>희망 조건 / 보유 매물</th><th>맞는 매물</th><th>최근 상담</th><th>상태</th></tr>
+  ${L.map(c=>{const mc=isSeeker(c)?matchesForCust(c).filter(x=>x.r.score>=60).length:null;return `<tr class="ck" onclick="custDetail('${c.id}')"><td>${tag(c.grade)}</td><td><b>${h(c.name)}</b></td><td>${telA(c.phone)}</td><td>${h(c.role)}</td><td>${want(c)}</td><td>${mc==null?'-':mc?`<b style="color:var(--pri)">${mc}건</b>`:'0'}</td><td class="muted">${lastLog(c.id)||'-'}</td><td>${h(c.status)}</td></tr>`}).join('')||'<tr><td colspan="8" class="empty">조건에 맞는 고객이 없습니다.</td></tr>'}
+  </table></div>`);
+}
+function custDetail(id){
+  const c=C(id);if(!c)return;
+  const ms=isSeeker(c)?matchesForCust(c).slice(0,10):[];
+  const own=db.props.filter(p=>p.ownerId===id);
+  const logs=db.logs.filter(l=>l.custId===id).sort((a,b)=>b.date.localeCompare(a.date));
+  const sch=db.scheds.filter(s=>s.custId===id&&s.date>=today()).sort((a,b)=>a.date.localeCompare(b.date));
+  const dls=db.deals.filter(d=>d.buyerId===id||d.sellerId===id);
+  openModal(`<h3>${tag(c.grade)} ${h(c.name)} <span class="muted">${h(c.role)} · ${h(c.status)}</span> ${telA(c.phone)}</h3>
+  <div class="grid2"><div>
+  ${isSeeker(c)?`<div class="kv"><div>희망 거래</div><div>${h((c.wDeal||[]).join(', ')||'-')}</div><div>희망 종류</div><div>${h((c.wTypes||[]).join(', ')||'-')}</div><div>희망 지역</div><div>${h(c.wArea||'-')}</div>
+  <div>예산</div><div>${[c.wPrice&&'매매 '+won(c.wPrice),c.wDeposit&&'보증금 '+won(c.wDeposit),c.wRent&&'월세 '+c.wRent+'만'].filter(Boolean).join(' · ')||'-'}</div>
+  <div>면적·방</div><div>${c.wSize?c.wSize+'㎡ 이상':'-'} · ${c.wRooms?'방 '+c.wRooms+'개 이상':'-'}</div><div>입주 시기</div><div>${h(c.wMove||'-')}</div>`:`<div class="kv"><div>보유 매물</div><div>${own.map(p=>pLink(p.id)+' '+tag(p.status)).join('<br>')||'-'}</div>`}
+  <div>유입 경로</div><div>${h(c.source||'-')}</div><div>메모</div><div style="white-space:pre-wrap">${h(c.memo||'-')}</div></div>
+  ${dls.length?`<p><b>📝 계약</b><br>${dls.map(d=>`<a href="#" onclick="event.preventDefault();editDeal('${d.id}')">${d.cDate||''} ${h(d.deal)} ${h(pName(P(d.propId)))}</a>`).join('<br>')}</p>`:''}
+  </div>
+  <div>${isSeeker(c)?`<b>🔗 맞는 매물</b>${ms.length?ms.map(x=>`<div class="li"><div>${barH(x.r.score)}</div><div>${pLink(x.p.id)} ${tag(x.p.deal)} <b>${pPrice(x.p)}</b><br>${whyH(x.r.why)}</div></div>`).join(''):'<div class="empty">맞는 진행중 매물이 없습니다.</div>'}`:''}</div></div>
+  <div class="card" style="margin-top:12px"><b>💬 빠른 상담 기록</b><div class="row"><input type="date" id="qlD" value="${today()}"><select id="qlK">${LKINDS.map(x=>`<option>${x}</option>`).join('')}</select><input id="qlT" placeholder="상담 내용" style="flex:1;min-width:200px" onkeydown="if(event.key==='Enter')quickLog('${id}')"><button class="btn" onclick="quickLog('${id}')">추가</button></div>
+  ${logs.map(l=>`<div class="li" style="cursor:pointer" onclick="editLog('${l.id}')"><div class="d">${l.date}<br>${h(l.kind)}</div><div>${l.propId?pLink(l.propId)+' · ':''}${h(l.content||'')}${l.next?`<br><span class="muted">다음: ${h(l.next)}</span>`:''}</div></div>`).join('')||'<div class="empty">상담 기록이 없습니다.</div>'}</div>
+  ${sch.length?`<div><b>📅 예정 일정</b>${sch.map(s=>`<div class="li" style="cursor:pointer" onclick="editSched('${s.id}')"><div class="d">${s.date} ${h(s.time||'')}</div><div>${tag(s.kind,'')} ${h(s.title||'')} ${s.propId?'· '+h(pName(P(s.propId))):''}</div></div>`).join('')}</div>`:''}
+  <div class="mfoot"><button class="btn s l" onclick="editSched(null,{custId:'${id}',kind:'현장안내',title:'현장안내'})">+ 일정</button>${!isSeeker(c)?`<button class="btn s" onclick="editProp(null,{ownerId:'${id}',deal:'${c.role==='매도인'?'매매':'전세'}'})">+ 매물 등록</button>`:''}<button class="btn s" onclick="editLog(null,{custId:'${id}'})">+ 상담 기록(자세히)</button><button class="btn" onclick="editCust('${id}')">수정</button><button class="btn s" onclick="closeModal()">닫기</button></div>`);
+}
+function quickLog(cid){const t=$('qlT').value.trim();if(!t)return;db.logs.push({id:uid(),created:today(),date:$('qlD').value||today(),kind:$('qlK').value,custId:cid,propId:'',content:t});save();custDetail(cid);toast('기록했습니다')}
+
+/* ---------- 매칭 ---------- */
+function rMatch(){
+  const seekers=db.custs.filter(c=>isSeeker(c)&&c.status==='진행중');const act=db.props.filter(p=>p.status==='진행중');
+  let body='';
+  if(st.mmode==='c'){
+    const c=C(st.mc)||seekers[0];
+    body=`<div class="row"><select onchange="st.mc=this.value;rMatch()">${seekers.map(x=>`<option value="${x.id}" ${c&&x.id===c.id?'selected':''}>[${x.grade}] ${h(x.name)} (${x.role})</option>`).join('')}</select>${c?`<button class="btn s sm" onclick="custDetail('${c.id}')">고객 보기</button>`:''}</div>`+
+    (c?tableM(matchesForCust(c).map(x=>`<tr class="ck" onclick="propDetail('${x.p.id}')"><td>${barH(x.r.score)}</td><td>${tag(x.p.deal)} <b>${h(pName(x.p))}</b><br><span class="muted">${h(x.p.addr||'')}</span></td><td class="right"><b>${pPrice(x.p)}</b></td><td>${x.p.area||'-'}㎡ · 방${x.p.rooms||'-'}</td><td>${whyH(x.r.why)}</td></tr>`),['점수','매물','금액','면적','근거']):'<div class="empty">진행 중인 매수·임차 고객이 없습니다.</div>');
+  }else if(st.mmode==='p'){
+    const p=P(st.mp)||act[0];
+    body=`<div class="row"><select onchange="st.mp=this.value;rMatch()">${act.map(x=>`<option value="${x.id}" ${p&&x.id===p.id?'selected':''}>[${x.deal}] ${h(pName(x))} · ${h(pPrice(x))}</option>`).join('')}</select>${p?`<button class="btn s sm" onclick="propDetail('${p.id}')">매물 보기</button>`:''}</div>`+
+    (p?tableM(matchesForProp(p).map(x=>`<tr class="ck" onclick="custDetail('${x.c.id}')"><td>${barH(x.r.score)}</td><td>${tag(x.c.grade)} <b>${h(x.c.name)}</b> ${telA(x.c.phone)}</td><td>${h(x.c.role)}</td><td>${whyH(x.r.why)}</td></tr>`),['점수','고객','구분','근거']):'<div class="empty">진행 중인 매물이 없습니다.</div>');
+  }else{
+    body=tableM(seekers.map(c=>{const m=matchesForCust(c).filter(x=>x.r.score>=60);return `<tr class="ck" onclick="st.mmode='c';st.mc='${c.id}';rMatch()"><td>${tag(c.grade)} <b>${h(c.name)}</b></td><td>${h(c.role)}</td><td><b>${m.length}</b></td><td>${m.slice(0,3).map(x=>h(pName(x.p))+` (${x.r.score})`).join(', ')||'-'}</td></tr>`}),['고객','구분','맞는 매물(60점↑)','상위 매물']);
+  }
+  M(`<h2>매칭</h2><div class="card"><div class="ftab">${[['c','고객 → 매물 찾기'],['p','매물 → 고객 찾기'],['all','전체 현황']].map(([k,t])=>`<button class="${st.mmode===k?'on':''}" onclick="st.mmode='${k}';rMatch()">${t}</button>`).join('')}</div>
+  <p class="muted">거래유형·종류가 맞는 진행중 매물만 비교합니다. 점수 = 가격 40 · 지역 30 · 면적 15 · 방 수 15 (예산 10% 이내 초과는 절반 점수)</p>${body}</div>`);
+}
+const tableM=(rows,hd)=>`<div class="tw"><table><tr>${hd.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.join('')||`<tr><td colspan="${hd.length}" class="empty">결과가 없습니다.</td></tr>`}</table></div>`;
+
+/* ---------- 일정 ---------- */
+const SF=[['date','날짜','date'],['time','시간','time'],['kind','종류','sel',SKINDS],['title','내용','text','예: 망원동 매물 현장안내','w2'],['done','상태','sel',['예정','완료']],['custId','고객','cust'],['propId','매물','prop','','w2'],['memo','메모','ta',null,'w3']];
+function editSched(id,preset){
+  const s=id?db.scheds.find(x=>x.id===id):Object.assign({date:st.csel||today(),kind:'현장안내',done:'예정'},preset||{});
+  formModal(id?'일정 수정':'일정 추가',SF,s,o=>{if(!o.date){alert('날짜를 입력하세요.');return false}if(!o.title)o.title=o.kind;upsert(db.scheds,id,o)},id?()=>{db.scheds=db.scheds.filter(x=>x.id!==id)}:null);
+}
+function rCal(){
+  const t=today();if(!st.cm)st.cm=t.slice(0,7);
+  const [y,m]=st.cm.split('-').map(Number);const first=new Date(y,m-1,1);const start=new Date(y,m-1,1-first.getDay());
+  const days=[];for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);days.push(ymd(d))}
+  const ev=events(days[0],days[41]);const by={};ev.forEach(e=>(by[e.date]=by[e.date]||[]).push(e));
+  const sel=st.csel||t;const selEv=by[sel]||events(sel,sel);
+  const mv=n=>{const d=new Date(y,m-1+n,1);return `st.cm='${ymd(d).slice(0,7)}';rCal()`};
+  M(`<h2>일정 <span class="sp"></span><button class="btn" onclick="editSched()">+ 일정 추가</button></h2>
+  <div class="card"><div class="row"><button class="btn s sm" onclick="${mv(-1)}">◀</button><b style="font-size:17px">${y}년 ${m}월</b><button class="btn s sm" onclick="${mv(1)}">▶</button><button class="btn s sm" onclick="st.cm=null;st.csel=null;rCal()">오늘</button><span class="muted">계약·중도금·잔금·만기일은 [계약]에서 자동으로 표시됩니다.</span></div>
+  <div class="cal">${'일월화수목금토'.split('').map((d,i)=>`<div class="h" style="${i===0?'color:var(--bad)':''}">${d}</div>`).join('')}
+  ${days.map(d=>`<div class="c ${d.slice(0,7)!==st.cm?'o':''} ${d===t?'t':''} ${d===sel?'sel':''}" onclick="st.csel='${d}';rCal()" ondblclick="st.csel='${d}';editSched()"><div class="n">${+d.slice(8)}</div>${(by[d]||[]).slice(0,4).map(e=>`<span class="ev k-${h(e.kind)} ${e.done?'done':''}">${h(e.time?e.time+' ':'')}${h(e.title)}</span>`).join('')}${(by[d]||[]).length>4?`<span class="muted">+${by[d].length-4}</span>`:''}</div>`).join('')}</div></div>
+  <div class="card"><b>${sel} 일정 <button class="btn s sm" onclick="editSched()">+ 이 날짜에 추가</button></b>
+  ${selEv.length?selEv.map(e=>`<div class="li" style="cursor:pointer" onclick='evClick(${JSON.stringify({sid:e.sid,did:e.did})})'><div class="d">${h(e.time||'')}</div><div class="${e.done?'ev done':''}">${tag(e.kind,'')} ${h(e.title)} ${e.custId?'· '+h(cName(C(e.custId)))+' '+telA(C(e.custId)?.phone):''}</div></div>`).join(''):'<div class="empty">일정이 없습니다. 달력 날짜를 두 번 누르면 바로 추가됩니다.</div>'}</div>`);
+}
+
+/* ---------- 상담 기록 ---------- */
+const LF=[['date','날짜','date'],['kind','방식','sel',LKINDS],['custId','고객','cust'],['propId','매물','prop','','w3'],['content','상담 내용','ta',null,'w3'],['next','다음 할 일','text','예: 가격 조정 여부 회신','w2'],['nextDate','다음 연락일 (입력하면 일정에 추가)','date']];
+function editLog(id,preset){
+  const l=id?db.logs.find(x=>x.id===id):Object.assign({date:today(),kind:'전화'},preset||{});
+  formModal(id?'상담 기록 수정':'상담 기록 추가',LF,l,o=>{
+    if(!o.custId&&!o.content){alert('고객이나 내용을 입력하세요.');return false}
+    const had=id&&l.nextDate;upsert(db.logs,id,o);
+    if(o.nextDate&&o.nextDate!==had)db.scheds.push({id:uid(),created:today(),date:o.nextDate,time:'',kind:'연락',title:'연락: '+(cName(C(o.custId))!=='-'?cName(C(o.custId))+' - ':'')+(o.next||'후속 연락'),custId:o.custId,propId:o.propId,done:'예정'});
+    toast('저장했습니다');
+  },id?()=>{db.logs=db.logs.filter(x=>x.id!==id)}:null);
+}
+function rLogs(){
+  const q=(st.lq||'').trim();
+  const L=db.logs.filter(l=>(!st.lk||l.kind===st.lk)&&(!st.lfrom||l.date>=st.lfrom)&&(!st.lto||l.date<=st.lto)&&(!q||[l.content,l.next,cName(C(l.custId)),pName(P(l.propId))].join(' ').includes(q))).sort((a,b)=>b.date.localeCompare(a.date));
+  M(`<h2>상담 기록 <span class="muted">${L.length}건</span><span class="sp"></span><button class="btn" onclick="editLog()">+ 상담 기록</button></h2>
+  <div class="card noprint"><div class="row"><input id="lq" placeholder="고객·매물·내용 검색" value="${h(st.lq||'')}" oninput="st.lq=this.value;clearTimeout(window._lq);window._lq=setTimeout(()=>{rLogs();const e=$('lq');e.focus();e.setSelectionRange(e.value.length,e.value.length)},250)" style="min-width:220px">
+  <select onchange="st.lk=this.value;rLogs()"><option value="">방식 전체</option>${LKINDS.map(x=>`<option ${st.lk===x?'selected':''}>${x}</option>`).join('')}</select>
+  <input type="date" value="${st.lfrom||''}" onchange="st.lfrom=this.value;rLogs()"> ~ <input type="date" value="${st.lto||''}" onchange="st.lto=this.value;rLogs()"></div></div>
+  <div class="tw"><table><tr><th>날짜</th><th>방식</th><th>고객</th><th>매물</th><th>내용</th><th>다음 할 일</th></tr>
+  ${L.map(l=>`<tr class="ck" onclick="editLog('${l.id}')"><td style="white-space:nowrap">${l.date}</td><td>${h(l.kind)}</td><td>${cLink(l.custId)}</td><td>${l.propId?pLink(l.propId):'-'}</td><td style="white-space:pre-wrap">${h(l.content||'')}</td><td>${h(l.next||'')}${l.nextDate?`<br><span class="muted">${l.nextDate}</span>`:''}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">기록이 없습니다.</td></tr>'}
+  </table></div>`);
+}
+
+/* ---------- 계약 ---------- */
+const DF=['거래',['propId','매물','prop','','w2'],['deal','거래유형','sel',DEALS],['sellerId','매도인·임대인','cust'],['buyerId','매수인·임차인','cust'],['cDate','계약일','date'],
+ '금액 (만원)',['price','매매가','num'],['deposit','보증금','num'],['rent','월세','num'],
+ '일정',['midDate','중도금일','date'],['balDate','잔금일(입주일)','date'],['endDate','임대 만기일','date'],
+ '중개보수',['fee','받을 중개보수 (원)','num'],['feeStat','수령 여부','sel',['미수령','일부수령','수령완료']],['feeMemo','보수 메모','text','예: 매도측만, 부가세 별도'],
+ '메모',['memo','메모','ta',null,'w3']];
+function editDeal(id,preset){
+  const d=id?db.deals.find(x=>x.id===id):Object.assign({cDate:today(),feeStat:'미수령'},preset||{});
+  if(!id&&d.propId){const p=P(d.propId);if(p){d.deal=p.deal;d.price=p.price;d.deposit=p.deposit;d.rent=p.rent;d.sellerId=p.ownerId}}
+  formModal(id?'계약 수정':'계약 등록',DF,d,o=>{
+    upsert(db.deals,id,o);
+    const p=P(o.propId);if(p&&!id&&p.status==='진행중'){p.status='계약진행';toast('매물 상태를 [계약진행]으로 바꿨습니다')}else toast('저장했습니다');
+    if(!id&&o.deal!=='매매'&&o.balDate&&!o.endDate){const e=new Date(o.balDate+'T00:00');e.setFullYear(e.getFullYear()+2);e.setDate(e.getDate()-1);o.endDate=ymd(e)}
+  },id?()=>{db.deals=db.deals.filter(x=>x.id!==id)}:null,
+  `<div class="row"><button class="btn s sm" onclick="dealFee()">🧮 법정 상한으로 보수 계산</button><span class="muted" id="dfMsg">임대 계약에서 만기일을 비우면 잔금일 기준 2년으로 채웁니다.</span></div>`);
+  $('f_propId').addEventListener('change',e=>{const p=P(e.target.value);if(!p)return;$('f_deal').value=p.deal;['price','deposit','rent'].forEach(k=>$('f_'+k).value=p[k]??'');$('f_sellerId').value=p.ownerId||''});
+}
+function kindOf(p){if(!p)return '주택';if(p.type==='오피스텔')return (+p.area||0)<=85?'오피스텔':'주택외';return ['상가','사무실','토지','기타'].includes(p.type)?'주택외':'주택'}
+function dealFee(){const o=getF(DF);const k=kindOf(P(o.propId));const r=feeCalc({kind:k,deal:o.deal,price:o.price,deposit:o.deposit,rent:o.rent,rate:0.9});
+  $('f_fee').value=r.fee;$('dfMsg').textContent=`${k} · 거래금액 ${wonW(r.amt)} × ${(r.rate*100).toFixed(1)}%${r.cap?` (한도 ${wonW(r.cap)})`:''} = 한쪽 ${wonW(r.fee)} (부가세 별도${k==='주택외'?', 0.9% 이내 협의':''})`}
+function rDeals(){
+  const yrs=[...new Set(db.deals.map(d=>(d.cDate||'').slice(0,4)).filter(Boolean))].sort().reverse();
+  const y=st.dy??(yrs[0]||'');
+  const L=db.deals.filter(d=>!y||(d.cDate||'').startsWith(y)).sort((a,b)=>(b.cDate||'').localeCompare(a.cDate||''));
+  const sum=L.reduce((a,d)=>a+(+d.fee||0),0),got=L.filter(d=>d.feeStat==='수령완료').reduce((a,d)=>a+(+d.fee||0),0);
+  const dt=s=>s?`${s}${s>=today()?`<br><span class="dd">${ddTxt(s)}</span>`:''}`:'-';
+  M(`<h2>계약 관리 <span class="sp"></span><button class="btn" onclick="editDeal()">+ 계약 등록</button></h2>
+  <div class="card"><div class="row"><select onchange="st.dy=this.value;rDeals()"><option value="">전체 연도</option>${yrs.map(x=>`<option ${x===y?'selected':''}>${x}</option>`).join('')}</select>
+  <span>계약 <b>${L.length}</b>건 · 중개보수 합계 <b>${wonW(sum)}</b> · 수령 <b style="color:var(--ok)">${wonW(got)}</b> · 미수령 <b style="color:var(--bad)">${wonW(sum-got)}</b></span></div></div>
+  <div class="tw"><table><tr><th>계약일</th><th>거래</th><th>매물</th><th>매도·임대인</th><th>매수·임차인</th><th class="right">금액</th><th>중도금</th><th>잔금</th><th>만기</th><th class="right">보수</th><th>수령</th></tr>
+  ${L.map(d=>`<tr class="ck" onclick="editDeal('${d.id}')"><td>${d.cDate||'-'}</td><td>${tag(d.deal)}</td><td>${pLink(d.propId)}</td><td>${cLink(d.sellerId)}</td><td>${cLink(d.buyerId)}</td><td class="right">${d.deal==='매매'?won(d.price):d.deal==='전세'?won(d.deposit):won(d.deposit)+' / '+(d.rent||0)+'만'}</td><td>${dt(d.midDate)}</td><td>${dt(d.balDate)}</td><td>${d.endDate||'-'}</td><td class="right">${d.fee?wonW(d.fee):'-'}</td><td>${tag(d.feeStat||'','')}</td></tr>`).join('')||'<tr><td colspan="11" class="empty">계약이 없습니다.</td></tr>'}
+  </table></div>`);
+}
+
+/* ---------- 중개보수 ---------- */
+// 공인중개사법 시행규칙 [별표1] (2021.10.19 시행) 기준. [상한, 요율, 한도액(원)]
+const BAND_SALE=[[5e7,.006,25e4],[2e8,.005,8e5],[9e8,.004],[12e8,.005],[15e8,.006],[Infinity,.007]];
+const BAND_LEASE=[[5e7,.005,2e5],[1e8,.004,3e5],[6e8,.003],[12e8,.004],[15e8,.005],[Infinity,.006]];
+function feeCalc(o){
+  const W=1e4,dep=(+o.deposit||0)*W,rent=(+o.rent||0)*W;
+  let amt=o.deal==='매매'?(+o.price||0)*W:o.deal==='월세'?dep+rent*100:dep;
+  let x70=false;if(o.deal==='월세'&&amt<5e7){amt=dep+rent*70;x70=true}
+  let rate,cap=null;
+  if(o.kind==='주택'){const b=(o.deal==='매매'?BAND_SALE:BAND_LEASE).find(x=>amt<x[0]);rate=b[1];cap=b[2]??null}
+  else if(o.kind==='오피스텔')rate=o.deal==='매매'?.005:.004;
+  else rate=(+o.rate||0.9)/100;
+  let fee=Math.floor(amt*rate);if(cap!=null)fee=Math.min(fee,cap);
+  return {amt,rate,cap,fee,x70};
+}
+function rFee(){
+  const f=st.fee||(st.fee={kind:'주택',deal:'매매',price:'',deposit:'',rent:'',rate:0.9,vat:true});
+  const r=feeCalc(f);const bands=(a,lbl)=>a.map((b,i)=>`<tr><td>${i?eok(a[i-1][0])+' 이상 ':''}${b[0]===Infinity?'':eok(b[0])+' 미만'}</td><td>${(b[1]*100).toFixed(1)}%</td><td>${b[2]?wonW(b[2]):'-'}</td></tr>`).join('');
+  M(`<h2>중개보수 계산</h2><div class="grid2"><div class="card"><b>계산기</b>
+  <div class="form" style="grid-template-columns:1fr 1fr">
+   <label class="fl"><span>대상</span><select onchange="st.fee.kind=this.value;rFee()">${[['주택','주택 (아파트·빌라·단독 등)'],['오피스텔','오피스텔 (전용 85㎡ 이하 주거용)'],['주택외','주택 외 (상가·사무실·토지 등)']].map(([v,t])=>`<option value="${v}" ${f.kind===v?'selected':''}>${t}</option>`).join('')}</select></label>
+   <label class="fl"><span>거래</span><select onchange="st.fee.deal=this.value;rFee()">${DEALS.map(x=>`<option value="${x}" ${f.deal===x?'selected':''}>${x==='매매'?'매매·교환':x}</option>`).join('')}</select></label>
+   ${f.deal==='매매'?`<label class="fl"><span>매매가 (만원)</span><input type="number" value="${f.price}" oninput="st.fee.price=this.value;feeOut()"></label>`:`<label class="fl"><span>보증금 (만원)</span><input type="number" value="${f.deposit}" oninput="st.fee.deposit=this.value;feeOut()"></label>`}
+   ${f.deal==='월세'?`<label class="fl"><span>월세 (만원)</span><input type="number" value="${f.rent}" oninput="st.fee.rent=this.value;feeOut()"></label>`:''}
+   ${f.kind==='주택외'?`<label class="fl"><span>협의 요율 (%) · 상한 0.9%</span><input type="number" step="0.1" max="0.9" value="${f.rate}" oninput="st.fee.rate=Math.min(0.9,+this.value||0);feeOut()"></label>`:''}
+   <label class="fl"><span>&nbsp;</span><label><input type="checkbox" ${f.vat?'checked':''} onchange="st.fee.vat=this.checked;feeOut()"> 부가세 10% 포함해 보기 (일반과세자)</label></label>
+  </div><div id="feeOut" style="margin-top:14px"></div></div>
+  <div class="card"><b>상한 요율표 (공인중개사법 시행규칙, 2021.10.19 시행)</b>
+  <p class="muted">주택 매매·교환</p><table><tr><th>거래금액</th><th>상한요율</th><th>한도액</th></tr>${bands(BAND_SALE)}</table>
+  <p class="muted">주택 임대차 (전세·월세)</p><table><tr><th>거래금액</th><th>상한요율</th><th>한도액</th></tr>${bands(BAND_LEASE)}</table>
+  <p class="muted">· 월세 거래금액 = 보증금 + 월세×100 (5천만 원 미만이면 보증금 + 월세×70)<br>· 오피스텔(전용 85㎡ 이하, 부엌·화장실 등 갖춤): 매매 0.5%, 임대 0.4%<br>· 주택 외: 0.9% 이내 협의 · 실제 보수는 상한 안에서 의뢰인과 협의하며, 시·도 조례를 확인하세요.</p></div></div>`);
+  feeOut();
+}
+const eok=n=>n>=1e8?(n/1e8)+'억':(n/1e4).toLocaleString()+'만';
+function feeOut(){const f=st.fee,r=feeCalc(f);const e=$('feeOut');if(!e)return;
+  e.innerHTML=`<div class="kv"><div>거래금액</div><div>${wonW(r.amt)}${f.deal==='월세'?` <span class="muted">(보증금 + 월세×${r.x70?70:100})</span>`:''}</div>
+  <div>상한 요율</div><div>${(r.rate*100).toFixed(1)}%${r.cap?` · 한도 ${wonW(r.cap)}`:''}</div>
+  <div>보수 상한 (한쪽)</div><div class="stat">${wonW(r.fee)}</div>
+  ${f.vat?`<div>부가세 포함</div><div><b>${wonW(Math.floor(r.fee*1.1))}</b></div>`:''}
+  <div>양쪽 합계</div><div>${wonW(r.fee*2)}${f.vat?` (부가세 포함 ${wonW(Math.floor(r.fee*1.1)*2)})`:''}</div></div>`}
+
+/* ---------- 설정·백업 ---------- */
+function rSet(){
+  const s=db.set;
+  M(`<h2>설정·백업</h2><div class="grid2">
+  <div class="card"><b>사무소 정보</b><p class="muted">매물 안내 문자 끝에 들어갑니다.</p>
+   <div class="form" style="grid-template-columns:1fr 1fr"><label class="fl"><span>사무소 이름</span><input id="sOff" value="${h(s.office)}"></label><label class="fl"><span>담당자</span><input id="sAg" value="${h(s.agent)}"></label><label class="fl"><span>연락처</span><input id="sPh" value="${h(s.phone)}"></label>
+   <label class="fl"><span>자동 잠금 (분, 0=끄기)</span><input id="sLock" type="number" min="0" value="${s.lockMin}"></label></div>
+   <div class="row"><button class="btn" onclick="saveSet()">저장</button></div></div>
+  <div class="card"><b>💾 백업</b><p class="muted">백업 파일은 <b>현재 비밀번호로 암호화</b>됩니다. 복원할 때 그 비밀번호가 필요합니다. USB·클라우드에 따로 보관하세요.</p>
+   <div class="row"><button class="btn" onclick="backup()">백업 파일 받기</button><label class="btn s">백업 불러오기<input type="file" accept=".json" hidden onchange="restore(this)"></label></div>
+   <p class="muted">마지막 백업: ${s.lastBackup||'없음'}</p>
+   <b>엑셀용 내보내기 (CSV, 암호화 안 됨)</b><div class="row"><button class="btn s sm" onclick="csv('props')">매물</button><button class="btn s sm" onclick="csv('custs')">고객</button><button class="btn s sm" onclick="csv('deals')">계약</button><button class="btn s sm" onclick="csv('logs')">상담 기록</button></div>
+   <p class="muted">CSV 파일에는 고객 개인정보가 그대로 담기니 관리에 주의하세요.</p></div>
+  <div class="card"><b>🔑 비밀번호 바꾸기</b><div class="form" style="grid-template-columns:1fr 1fr 1fr"><label class="fl"><span>현재 비밀번호</span><input type="password" id="pw0"></label><label class="fl"><span>새 비밀번호</span><input type="password" id="pw1"></label><label class="fl"><span>새 비밀번호 확인</span><input type="password" id="pw2"></label></div><div class="row"><button class="btn" onclick="chPw()">바꾸기</button></div></div>
+  <div class="card"><b>자료</b><p class="muted">매물 ${db.props.length} · 고객 ${db.custs.length} · 상담 ${db.logs.length} · 일정 ${db.scheds.length} · 계약 ${db.deals.length}</p>
+   <div class="row"><button class="btn s" onclick="if(confirm('예시 자료를 추가할까요?')){addSample();save();toast('예시 자료를 넣었습니다')}">예시 자료 넣기</button><button class="btn s" onclick="delSample()">예시 자료만 지우기</button><button class="btn d" onclick="wipe()">모든 자료 지우기</button></div>
+   <p class="muted">중개노트 v${APP_VER} · 자료는 이 브라우저에만 암호화해 저장됩니다. 브라우저의 '인터넷 사용 기록 삭제'에서 쿠키·사이트 데이터를 지우면 자료도 지워질 수 있으니 백업을 꼭 해 두세요.</p></div>
+  </div>`);
+}
+function saveSet(){Object.assign(db.set,{office:$('sOff').value.trim(),agent:$('sAg').value.trim(),phone:$('sPh').value.trim(),lockMin:Math.max(0,+$('sLock').value||0)});save();renderNav();toast('저장했습니다')}
+function dl(name,data,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+async function backup(){db.set.lastBackup=today();const box=await seal(db,key,salt);dl(`중개노트_백업_${today()}.json`,JSON.stringify(box),'application/json');save();rSet()}
+async function restore(inp){const f=inp.files[0];inp.value='';if(!f)return;
+  let box;try{box=JSON.parse(await f.text());if(!box.ct||!box.salt)throw 0}catch(e){return alert('중개노트 백업 파일이 아닙니다.')}
+  const pw=prompt('백업할 때의 비밀번호를 입력하세요');if(!pw)return;
+  let d;try{d=fix(await unseal(box,await derive(pw,unb64(box.salt))))}catch(e){return alert('비밀번호가 맞지 않습니다.')}
+  if(!confirm(`백업(${(d.saved||'').slice(0,10)}) 자료로 바꿀까요?\n매물 ${d.props.length} · 고객 ${d.custs.length} · 계약 ${d.deals.length}\n지금 자료는 사라집니다.`))return;
+  db=d;await persist();renderNav();render();toast('복원했습니다. 비밀번호는 지금 쓰는 비밀번호 그대로입니다.')}
+async function chPw(){const a=$('pw0').value,b=$('pw1').value,c=$('pw2').value;
+  try{const box=await iget('db');await unseal(box,await derive(a,unb64(box.salt)))}catch(e){return alert('현재 비밀번호가 맞지 않습니다.')}
+  if(b.length<4)return alert('새 비밀번호는 4자 이상으로 정해 주세요.');if(b!==c)return alert('새 비밀번호 확인이 다릅니다.');
+  salt=crypto.getRandomValues(new Uint8Array(16));key=await derive(b,salt);await persist();rSet();toast('비밀번호를 바꿨습니다. 이전 백업 파일은 이전 비밀번호로 열립니다.')}
+function csv(kind){
+  const esc=v=>{v=Array.isArray(v)?v.join(', '):String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const defs={props:[PF,'매물'],custs:[CF,'고객'],deals:[DF,'계약'],logs:[LF,'상담기록']};
+  const [F,nm]=defs[kind];const cols=F.filter(f=>typeof f!=='string');
+  const val=(r,[k,,t])=>t==='cust'?cName(C(r[k])):t==='prop'?(r[k]?pName(P(r[k])):''):r[k];
+  const rows=[cols.map(f=>f[1]),...db[kind].map(r=>cols.map(f=>val(r,f)))];
+  dl(`중개노트_${nm}_${today()}.csv`,'﻿'+rows.map(r=>r.map(esc).join(',')).join('\r\n'),'text/csv')}
+function delSample(){if(!confirm('예시 자료만 지울까요? 직접 입력한 자료는 남습니다.'))return;['props','custs','logs','scheds','deals'].forEach(k=>db[k]=db[k].filter(x=>!x.sample));save();render();toast('예시 자료를 지웠습니다')}
+async function wipe(){if(prompt('모든 매물·고객·기록이 지워집니다. 계속하려면 "삭제"라고 입력하세요.')!=='삭제')return;const s=db.set;db=emptyDB();db.set=s;await persist();render();toast('모두 지웠습니다')}
+
+/* ---------- 예시 자료 ---------- */
+function addSample(){
+  const t=today(),D=n=>addDays(t,n),S={sample:true,created:t};
+  const c=(o)=>{const x=Object.assign({id:uid(),grade:'B',status:'진행중'},S,o);db.custs.push(x);return x.id};
+  const p=(o)=>{const x=Object.assign({id:uid(),status:'진행중',checked:D(-3)},S,o);db.props.push(x);return x.id};
+  const o1=c({name:'김영수',phone:'010-1234-0001',role:'매도인',source:'방문'}),o2=c({name:'박정희',phone:'010-1234-0002',role:'임대인',source:'기존 고객'}),o3=c({name:'이상철',phone:'010-1234-0003',role:'임대인',source:'전화'}),o4=c({name:'최미경',phone:'010-1234-0004',role:'매도인',source:'지인 소개'});
+  const b1=c({name:'정하늘',phone:'010-5678-0011',role:'매수인',grade:'A',source:'부동산 앱·포털',wDeal:['매매'],wTypes:['아파트'],wArea:'망원동, 합정동',wPrice:90000,wSize:59,wRooms:3,wMove:'3개월 이내',memo:'초등학생 자녀 둘. 학교 가까운 곳 선호'});
+  const b2=c({name:'한지민',phone:'010-5678-0012',role:'임차인',grade:'A',source:'방문',wDeal:['전세'],wTypes:['아파트','빌라·다세대'],wArea:'망원동, 성산동',wDeposit:45000,wSize:50,wRooms:2,wMove:'다음 달 말',memo:'신혼부부, 대출 가능'});
+  const b3=c({name:'오세훈',phone:'010-5678-0013',role:'임차인',grade:'B',source:'전화',wDeal:['월세'],wTypes:['원룸·투룸','오피스텔'],wArea:'합정동, 서교동',wDeposit:1000,wRent:70,wRooms:1});
+  const b4=c({name:'윤서연',phone:'010-5678-0014',role:'매수인',grade:'C',source:'현수막·전단',wDeal:['매매'],wTypes:['상가'],wArea:'망원동',wPrice:120000,memo:'카페 창업 예정, 1층 선호'});
+  const p1=p({deal:'매매',type:'아파트',name:'한빛아파트 103동',addr:'서울 마포구 망원동 400',unit:'1203호',ownerId:o1,price:85000,area:84.9,supply:109,floor:'12/18',rooms:3,baths:2,dir:'남',moveIn:'협의',built:2008,feat:['주차','엘리베이터','학군'],memo:'매도인 가격 조정 여지 약간 있음'});
+  const p2=p({deal:'전세',type:'아파트',name:'성산래미안 105동',addr:'서울 마포구 성산동 220',unit:'502호',ownerId:o2,deposit:42000,mgmt:18,area:59.8,floor:'5/15',rooms:3,baths:1,dir:'남동',moveIn:'즉시',built:2005,feat:['주차','엘리베이터'],checked:D(-40)});
+  const p3=p({deal:'월세',type:'원룸·투룸',name:'서교하우스',addr:'서울 마포구 서교동 350-2',unit:'302호',ownerId:o3,deposit:1000,rent:65,mgmt:7,area:23,floor:'3/5',rooms:1,baths:1,moveIn:'즉시',feat:['풀옵션','역세권']});
+  const p4=p({deal:'매매',type:'상가',name:'망원시장 앞 1층 상가',addr:'서울 마포구 망원동 410-5',unit:'101호',ownerId:o4,price:110000,area:42,floor:'1/4',feat:['역세권'],memo:'현재 공실'});
+  p({deal:'전세',type:'빌라·다세대',name:'망원빌라',addr:'서울 마포구 망원동 455-1',unit:'201호',ownerId:o3,deposit:32000,area:49,floor:'2/4',rooms:2,baths:1,moveIn:'2개월 후',feat:['융자없음']});
+  const L=(o)=>db.logs.push(Object.assign({id:uid()},S,o));
+  L({date:D(-6),kind:'방문',custId:b1,content:'예산 9억, 망원·합정 30평대 아파트 희망. 대출 사전심사 완료.',next:'한빛아파트 안내'});
+  L({date:D(-2),kind:'현장안내',custId:b1,propId:p1,content:'한빛 1203호 안내. 구조 만족, 가격 5천 정도 조정 원함.',next:'매도인에게 가격 조정 문의',nextDate:D(1)});
+  L({date:D(-1),kind:'전화',custId:o1,propId:p1,content:'매수 희망자 가격 조정 요청 전달. 2천까지 검토 가능하다고 함.'});
+  L({date:D(-3),kind:'전화',custId:b2,content:'전세 4억 5천 이내, 신혼집. 성산동도 가능.'});
+  const s=(o)=>db.scheds.push(Object.assign({id:uid(),done:'예정',time:''},S,o));
+  s({date:D(1),time:'10:00',kind:'연락',title:'정하늘 - 가격 조정 결과 회신',custId:b1,propId:p1});
+  s({date:D(2),time:'14:00',kind:'현장안내',title:'성산래미안 현장안내',custId:b2,propId:p2});
+  s({date:t,time:'16:30',kind:'상담',title:'오세훈 월세 상담',custId:b3});
+  const tn=c({name:'강민호',phone:'010-5678-0021',role:'임차인',status:'완료'});
+  const p6=p({deal:'전세',type:'아파트',name:'망원한강 101동',addr:'서울 마포구 망원동 380',unit:'803호',ownerId:o2,deposit:48000,area:84,rooms:3,baths:2,status:'거래완료'});
+  const end=new Date(D(75)+'T00:00');
+  db.deals.push(Object.assign({id:uid(),propId:p6,deal:'전세',sellerId:o2,buyerId:tn,deposit:48000,cDate:addDays(ymd(end),-730-30),balDate:addDays(ymd(end),-730),endDate:ymd(end),fee:1440000,feeStat:'수령완료',memo:'2년 전 계약. 만기 앞두고 재계약 의사 확인 필요'},S));
+  const p7=p({deal:'월세',type:'오피스텔',name:'합정역 오피스텔',addr:'서울 마포구 합정동 370',unit:'1507호',ownerId:o3,deposit:2000,rent:90,area:33,status:'계약진행'});
+  const tn2=c({name:'서유진',phone:'010-5678-0022',role:'임차인',status:'진행중'});
+  db.deals.push(Object.assign({id:uid(),propId:p7,deal:'월세',sellerId:o3,buyerId:tn2,deposit:2000,rent:90,cDate:D(-5),balDate:D(10),endDate:addDays(addDays(D(10),730),-1),fee:440000,feeStat:'미수령'},S));
+}
+
+boot();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
